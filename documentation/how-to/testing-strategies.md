@@ -128,7 +128,7 @@ defmodule MyApp.UserRegistrationReactorTest do
       password: "secure_password"
     }
     
-    assert {:ok, %{id: user_id}} = Reactor.run(UserRegistrationReactor, inputs, async?: false)
+    assert {:ok, %{id: user_id}} = Reactor.run(UserRegistrationReactor, inputs, %{}, async?: false)
     assert is_binary(user_id)
   end
   
@@ -138,7 +138,7 @@ defmodule MyApp.UserRegistrationReactorTest do
       password: "secure_password"
     }
     
-    assert {:error, _reason} = Reactor.run(UserRegistrationReactor, inputs, async?: false)
+    assert {:error, _reason} = Reactor.run(UserRegistrationReactor, inputs, %{}, async?: false)
   end
 end
 ```
