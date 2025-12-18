@@ -406,4 +406,57 @@ defmodule Reactor.Dsl.ComposeTest do
       assert [:undo, :run] = Agent.get(agent, &Function.identity/1)
     end
   end
+
+  defmodule InnerNamesapceReactor do
+    @moduledoc false
+    use Reactor
+
+    input :name
+
+    step :greet do
+      argument :name, input(:name)
+
+      run fn %{name: name}, _context ->
+        {:ok, "greet #{name}"}
+      end
+    end
+
+    step :duplicate_name do
+      argument :msg, result(:greet)
+
+      run fn %{msg: msg}, _context ->
+        {:ok, "inner-duplicate #{msg}"}
+      end
+    end
+
+    return :duplicate_name
+  end
+
+  defmodule OuterNamespaceReactor do
+    @moduledoc false
+    use Reactor
+
+    input :name
+
+    compose :inner, InnerReactor do
+      argument :name, input(:name)
+    end
+
+    step :duplicate_name do
+      argument :msg, result(:inner)
+
+      run fn %{msg: msg}, _context ->
+        {:ok, "outer-duplicate #{msg}"}
+      end
+    end
+
+    return :duplicate_name
+  end
+
+  describe "compose with namespaces" do
+    test "composed reactor respects its own namespace for inputs and results" do
+      assert {:ok, "outer-duplicate inner-duplicate greet Alice"} =
+               Reactor.run(OuterNamespaceReactor, %{name: "Alice"})
+    end
+  end
 end
